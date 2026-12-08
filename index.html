@@ -53,6 +53,24 @@
         color: #fff;
       }
 
+      .facts {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 0 40px 20px;
+        text-align: left;
+      }
+      .facts li {
+        font-weight: 200;
+        line-height: 1.6;
+        padding: 6px 0;
+      }
+      .btn-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
       /* ---------- Page ---------- */
       body {
         font-family: "Poppins", sans-serif;
@@ -455,14 +473,24 @@
 
   <body>
     <section class="intro" id="intro">
-      <h1>Welcome to the Krebs Cycle!</h1>
-      <p>
-        The Krebs cycle, also called the citric acid cycle, is a loop of
-        chemical reactions that takes place inside the mitochondria. It breaks
-        down the acetyl groups that come from the food we eat and passes their
-        energy to small carrier molecules that power the rest of the cell.
-        Press start to follow one turn of the cycle, one step at a time.
-      </p>
+      <h1>Citric Acid Cycle (Krebs Cycle)</h1>
+      <ul class="facts">
+        <li>
+          The citric acid cycle, also known as the Krebs cycle, is a series of 8
+          reactions that also occur in the mitochondrial matrix.
+        </li>
+        <li>
+          The cycle starts and ends with the molecule oxaloacetate (4-carbon).
+        </li>
+        <li>
+          The cycle begins with one Acetyl CoA binding to oxaloacetate to form
+          citrate (6-carbon).
+        </li>
+        <li>
+          During the cycle, citrate is oxidized and eventually turns back into
+          oxaloacetate so that the cycle can continue/repeat.
+        </li>
+      </ul>
       <button class="hero-btn" onclick="startTour()">START</button>
     </section>
 
@@ -549,10 +577,12 @@
     <section class="intro" id="conclusion">
       <h1>Conclusion</h1>
       <p>
-        The Krebs cycle takes in acetyl-CoA and, through a loop of reactions,
-        hands its energy over to NADH, FADH₂ and GTP while releasing carbon
-        dioxide. At the end of the loop oxaloacetate is made again, so the cycle
-        can keep turning for as long as fuel arrives. The carriers then deliver
+        The Krebs cycle is a series of reactions in the mitochondrial matrix
+        that starts and ends with oxaloacetate. One Acetyl CoA joins it to form
+        citrate, which is oxidized step by step and finally turns back into
+        oxaloacetate, handing its energy to NADH, FADH₂ and GTP and releasing
+        carbon dioxide along the way. Because oxaloacetate is made again, the
+        cycle can repeat for as long as fuel arrives. The carriers then deliver
         their energy to the electron transport chain, where most of the cell's
         ATP is produced.
       </p>
@@ -562,7 +592,10 @@
         <div class="conv"><span class="chip">GDP</span><span class="arrow">→</span><span class="chip to">GTP</span></div>
         <div class="conv"><span class="chip gas">CO₂</span><span class="arrow out">↗</span><span class="tag">released</span></div>
       </div>
-      <button class="hero-btn" onclick="restart()">RESTART</button>
+      <div class="btn-row">
+        <button class="hero-btn" onclick="restart()">RESTART</button>
+        <button class="hero-btn" onclick="goNext()">CONTINUE</button>
+      </div>
     </section>
 
     <script>
@@ -580,6 +613,15 @@
       const pipsEl = document.getElementById("pips");
       const arcs = [...document.querySelectorAll("#arcs path")];
 
+      // Page that CONTINUE (on the conclusion) should open. Add yours here,
+      // e.g. "next-lesson.html"
+      const NEXT_PAGE = "";
+
+      function goNext() {
+        if (NEXT_PAGE) window.location.href = NEXT_PAGE;
+        else console.log("Set NEXT_PAGE to the next lesson's address.");
+      }
+
       const FULL = "0 0 540 540";
       const CENTER = { x: 270, y: 270 };
 
@@ -589,7 +631,7 @@
         {
           id: "node-citrate", x: 270, y: 40,
           title: "Citrate",
-          text: "Acetyl joins oxaloacetate to form citrate.",
+          text: "One Acetyl CoA binds to oxaloacetate (4-carbon) to form citrate (6-carbon).",
           enzyme: "Citrate synthase",
           conv: [{ type: "convert", from: "Acetyl-CoA", to: "CoA" }],
         },
@@ -603,7 +645,7 @@
         {
           id: "node-alpha-ketoglutarate", x: 500, y: 270,
           title: "α-Ketoglutarate",
-          text: "Isocitrate is oxidised and loses carbon dioxide.",
+          text: "Isocitrate is oxidized and loses carbon dioxide.",
           enzyme: "Isocitrate dehydrogenase",
           conv: [
             { type: "convert", from: "NAD⁺", to: "NADH" },
@@ -633,7 +675,7 @@
         {
           id: "node-fumarate", x: 107.4, y: 432.6,
           title: "Fumarate",
-          text: "Succinate is oxidised to fumarate.",
+          text: "Succinate is oxidized to fumarate.",
           enzyme: "Succinate dehydrogenase",
           conv: [{ type: "convert", from: "FAD", to: "FADH₂" }],
         },
@@ -647,7 +689,7 @@
         {
           id: "node-oxaloacetate", x: 107.4, y: 107.4,
           title: "Oxaloacetate",
-          text: "Malate is oxidised, ready to restart the cycle.",
+          text: "Citrate has been oxidized and is back to oxaloacetate, so the cycle can repeat.",
           enzyme: "Malate dehydrogenase",
           conv: [{ type: "convert", from: "NAD⁺", to: "NADH" }],
         },
