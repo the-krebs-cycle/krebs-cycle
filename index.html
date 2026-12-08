@@ -1,0 +1,863 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <title>The Krebs Cycle</title>
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+
+      /* ---------- Intro ---------- */
+      #intro {
+        transition:
+          opacity 0.4s ease,
+          transform 0.4s ease;
+      }
+      #intro.leaving {
+        opacity: 0;
+        transform: translateY(-12px);
+        pointer-events: none;
+      }
+      #intro.hidden {
+        display: none;
+      }
+
+      /* ---------- Layout ---------- */
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      #tour {
+        display: none;
+        position: fixed;
+        inset: 0;
+        flex-direction: column;
+        background: #fff;
+        overflow: hidden;
+        z-index: 10;
+      }
+      #tour.visible {
+        display: flex;
+        animation: fadeIn 0.6s ease both;
+      }
+      .stage-row {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        display: flex;
+      }
+      #krebs-svg {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      /* ---------- Moving effects in the diagram ---------- */
+      #arcs path {
+        stroke-dasharray: 6 5;
+        animation: flow 1s linear infinite;
+        transition: stroke 0.3s ease;
+      }
+      #arcs path.active-arc {
+        stroke: #d97706;
+        stroke-width: 2.4;
+        animation-duration: 0.5s;
+      }
+      #pulse {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #pulse.pulsing {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulse 1.6s ease-out infinite;
+      }
+      #dots {
+        pointer-events: none;
+      }
+      #krebs-svg circle.node {
+        transition: fill 0.4s ease;
+      }
+
+      /* ---------- Info box (HTML overlay that scales with the screen) ---------- */
+      #info-box {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform: translate(-50%, -50%);
+        width: clamp(170px, calc(var(--s, 600px) * 0.3), 300px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        z-index: 5;
+      }
+      #info-box.final {
+        width: clamp(240px, calc(var(--s, 600px) * 0.5), 440px);
+      }
+      #info-box.show {
+        opacity: 1;
+      }
+      .card {
+        box-sizing: border-box;
+        background: #fff;
+        border: 1.5px solid #000;
+        border-radius: 10px;
+        padding: clamp(8px, calc(var(--s, 600px) * 0.02), 16px)
+          clamp(10px, calc(var(--s, 600px) * 0.025), 18px);
+        font-family: "Poppins", sans-serif;
+        color: #000;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+        animation: pop 0.4s ease both;
+      }
+      .card h3 {
+        margin: 0 0 4px;
+        font-size: clamp(14px, calc(var(--s, 600px) * 0.026), 22px);
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .card p {
+        margin: 0;
+        font-size: clamp(11px, calc(var(--s, 600px) * 0.018), 15px);
+        line-height: 1.4;
+      }
+      .card.final {
+        text-align: center;
+      }
+      .card.final h3 {
+        font-size: clamp(18px, calc(var(--s, 600px) * 0.04), 30px);
+      }
+      .card.final p {
+        font-size: clamp(12px, calc(var(--s, 600px) * 0.02), 17px);
+      }
+
+      /* ---------- Side panel: conversions ---------- */
+      #side {
+        position: absolute;
+        right: 24px;
+        top: 50%;
+        margin-top: -110px;
+        width: 230px;
+        min-height: 220px;
+        box-sizing: border-box;
+        border: none;
+        border-radius: 12px;
+        padding: 16px;
+        background: #fff;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      #side.show {
+        opacity: 1;
+      }
+      .side-label {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #777;
+      }
+      .enzyme {
+        font-size: 13px;
+        font-style: italic;
+        margin-top: -8px;
+      }
+      .conv {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        animation: slideIn 0.45s ease both;
+        animation-delay: var(--d, 0s);
+      }
+      .chip {
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid #000;
+        font-size: 13px;
+        font-weight: 600;
+        background: #fff;
+      }
+      .chip.to {
+        background: #fde68a;
+        animation: glow 1.6s ease-in-out infinite;
+      }
+      .chip.gas {
+        border-style: dashed;
+      }
+      .arrow {
+        font-size: 18px;
+        display: inline-block;
+        animation: nudge 1.2s ease-in-out infinite;
+      }
+      .arrow.out {
+        animation: floatOut 1.4s ease-in-out infinite;
+      }
+      .tag {
+        font-size: 12px;
+        color: #555;
+      }
+      .note {
+        font-size: 13px;
+        color: #666;
+        animation: slideIn 0.45s ease both;
+        animation-delay: 0.1s;
+      }
+
+      /* ---------- Navigation ---------- */
+      #nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 12px 16px 20px;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      /* Tall/narrow screens: panel sits under the diagram */
+      @media (max-aspect-ratio: 1/1) {
+        .stage-row {
+          flex-direction: column;
+        }
+        #side {
+          position: static;
+          margin: 0 16px;
+          width: auto;
+          min-height: 0;
+        }
+      }
+      #nav button.navbtn {
+        font-family: inherit;
+        padding: 8px 20px;
+        border-radius: 8px;
+        border: 1px solid #000;
+        background: #fff;
+        cursor: pointer;
+        font-size: 15px;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          transform 0.15s ease;
+      }
+      #nav button.navbtn:hover:not(:disabled) {
+        background: #000;
+        color: #fff;
+        transform: translateY(-1px);
+      }
+      #nav button.navbtn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #nav button.navbtn.continue {
+        background: #000;
+        color: #fff;
+        animation: glowBtn 1.6s ease-in-out infinite;
+      }
+      #pips {
+        display: flex;
+        gap: 8px;
+      }
+      .pip {
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid #000;
+        background: #fff;
+        cursor: pointer;
+        transition:
+          background 0.3s ease,
+          transform 0.3s ease;
+      }
+      .pip.active {
+        background: #d97706;
+        border-color: #d97706;
+        transform: scale(1.4);
+      }
+
+      /* ---------- Keyframes ---------- */
+      @keyframes flow {
+        to {
+          stroke-dashoffset: -11;
+        }
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(2.2);
+          opacity: 0;
+        }
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes nudge {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(4px);
+        }
+      }
+      @keyframes floatOut {
+        0%,
+        100% {
+          transform: translate(0, 0);
+          opacity: 1;
+        }
+        50% {
+          transform: translate(4px, -5px);
+          opacity: 0.6;
+        }
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(217, 119, 6, 0);
+        }
+        50% {
+          box-shadow: 0 0 10px 2px rgba(217, 119, 6, 0.55);
+        }
+      }
+      @keyframes glowBtn {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(217, 119, 6, 0);
+        }
+        50% {
+          box-shadow: 0 0 12px 3px rgba(217, 119, 6, 0.6);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <section class="intro" id="intro">
+      <h1>Welcome to the Krebs Cycle!</h1>
+      <p>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Iusto numquam
+        id, aspernatur aliquid quo provident distinctio odit. Quaerat cupiditate
+        consequatur quidem, molestiae tempora explicabo atque? Error optio
+        officiis dicta ducimus.
+      </p>
+      <button class="hero-btn" onclick="startTour()">START</button>
+    </section>
+
+    <div id="tour">
+      <div class="stage-row">
+        <svg
+          id="krebs-svg"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 540 540"
+          font-family="Poppins, sans-serif"
+        >
+          <defs>
+            <marker
+              id="arrow-black"
+              viewBox="0 0 10 10"
+              refX="7"
+              refY="5"
+              markerWidth="5"
+              markerHeight="5"
+              orient="auto"
+            >
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000" />
+            </marker>
+          </defs>
+
+          <text
+            x="270"
+            y="270"
+            text-anchor="middle"
+            dominant-baseline="central"
+            font-size="22"
+            font-weight="500"
+            fill="#000000"
+            opacity="0.25"
+          >
+            The Krebs Cycle
+          </text>
+
+          <g
+            id="arcs"
+            fill="none"
+            stroke="#000000"
+            stroke-width="1.25"
+            marker-end="url(#arrow-black)"
+          >
+            <path d="M 296.0 41.5 A 230 230 0 0 1 413.2 90.0" />
+            <path d="M 450.0 126.8 A 230 230 0 0 1 498.5 244.0" />
+            <path d="M 498.5 296.0 A 230 230 0 0 1 450.0 413.2" />
+            <path d="M 413.2 450.0 A 230 230 0 0 1 296.0 498.5" />
+            <path d="M 244.0 498.5 A 230 230 0 0 1 126.8 450.0" />
+            <path d="M 90.0 413.2 A 230 230 0 0 1 41.5 296.0" />
+            <path d="M 41.5 244.0 A 230 230 0 0 1 90.0 126.8" />
+            <path d="M 126.8 90.0 A 230 230 0 0 1 244.0 41.5" />
+          </g>
+
+          <g fill="#ffffff" stroke="#000000" stroke-width="1.25">
+            <circle class="node" id="node-citrate" cx="270" cy="40" r="18" />
+            <circle
+              class="node"
+              id="node-isocitrate"
+              cx="432.6"
+              cy="107.4"
+              r="18"
+            />
+            <circle
+              class="node"
+              id="node-alpha-ketoglutarate"
+              cx="500"
+              cy="270"
+              r="18"
+            />
+            <circle
+              class="node"
+              id="node-succinyl-coa"
+              cx="432.6"
+              cy="432.6"
+              r="18"
+            />
+            <circle class="node" id="node-succinate" cx="270" cy="500" r="18" />
+            <circle
+              class="node"
+              id="node-fumarate"
+              cx="107.4"
+              cy="432.6"
+              r="18"
+            />
+            <circle class="node" id="node-malate" cx="40" cy="270" r="18" />
+            <circle
+              class="node"
+              id="node-oxaloacetate"
+              cx="107.4"
+              cy="107.4"
+              r="18"
+            />
+          </g>
+
+          <!-- Moving effects -->
+          <circle
+            id="pulse"
+            r="18"
+            fill="none"
+            stroke="#f59e0b"
+            stroke-width="2"
+          />
+          <g id="dots"></g>
+        </svg>
+
+        <div id="info-box"></div>
+
+        <aside id="side"></aside>
+      </div>
+
+      <div id="nav">
+        <button class="navbtn" id="prev-btn" onclick="prev()">← Prev</button>
+        <div id="pips"></div>
+        <button class="navbtn" id="next-btn" onclick="next()">Next →</button>
+      </div>
+    </div>
+
+    <script>
+      const NS = "http://www.w3.org/2000/svg";
+      const intro = document.getElementById("intro");
+      const tour = document.getElementById("tour");
+      const svg = document.getElementById("krebs-svg");
+      const box = document.getElementById("info-box");
+      const stageRow = document.querySelector(".stage-row");
+      const side = document.getElementById("side");
+      const pulse = document.getElementById("pulse");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const pipsEl = document.getElementById("pips");
+      const arcs = [...document.querySelectorAll("#arcs path")];
+
+      const FULL = "0 0 540 540";
+      const CENTER = { x: 270, y: 270 };
+
+      // Each stage describes the reaction that FORMS that compound.
+      // conv types: convert (from -> to), out (released), in (added), note
+      const stages = [
+        {
+          id: "node-citrate",
+          x: 270,
+          y: 40,
+          title: "Citrate",
+          text: "Acetyl joins oxaloacetate to form citrate.",
+          enzyme: "Citrate synthase",
+          conv: [{ type: "convert", from: "Acetyl-CoA", to: "CoA" }],
+        },
+        {
+          id: "node-isocitrate",
+          x: 432.6,
+          y: 107.4,
+          title: "Isocitrate",
+          text: "Citrate is rearranged into isocitrate.",
+          enzyme: "Aconitase",
+          conv: [
+            { type: "note", text: "Only the shape of the molecule changes." },
+          ],
+        },
+        {
+          id: "node-alpha-ketoglutarate",
+          x: 500,
+          y: 270,
+          title: "α-Ketoglutarate",
+          text: "Isocitrate is oxidised and loses carbon dioxide.",
+          enzyme: "Isocitrate dehydrogenase",
+          conv: [
+            { type: "convert", from: "NAD⁺", to: "NADH" },
+            { type: "out", chip: "CO₂" },
+          ],
+        },
+        {
+          id: "node-succinyl-coa",
+          x: 432.6,
+          y: 432.6,
+          title: "Succinyl-CoA",
+          text: "Another oxidation, and more carbon dioxide is lost.",
+          enzyme: "α-Ketoglutarate dehydrogenase",
+          conv: [
+            { type: "convert", from: "NAD⁺", to: "NADH" },
+            { type: "out", chip: "CO₂" },
+          ],
+        },
+        {
+          id: "node-succinate",
+          x: 270,
+          y: 500,
+          title: "Succinate",
+          text: "CoA is removed and the energy is stored as GTP.",
+          enzyme: "Succinyl-CoA synthetase",
+          conv: [
+            { type: "convert", from: "GDP", to: "GTP" },
+            { type: "out", chip: "CoA" },
+          ],
+        },
+        {
+          id: "node-fumarate",
+          x: 107.4,
+          y: 432.6,
+          title: "Fumarate",
+          text: "Succinate is oxidised to fumarate.",
+          enzyme: "Succinate dehydrogenase",
+          conv: [{ type: "convert", from: "FAD", to: "FADH₂" }],
+        },
+        {
+          id: "node-malate",
+          x: 40,
+          y: 270,
+          title: "Malate",
+          text: "Water is added to fumarate to make malate.",
+          enzyme: "Fumarase",
+          conv: [{ type: "in", chip: "H₂O" }],
+        },
+        {
+          id: "node-oxaloacetate",
+          x: 107.4,
+          y: 107.4,
+          title: "Oxaloacetate",
+          text: "Malate is oxidised, ready to restart the cycle.",
+          enzyme: "Malate dehydrogenase",
+          conv: [{ type: "convert", from: "NAD⁺", to: "NADH" }],
+        },
+      ];
+
+      const FINAL = stages.length; // index of the "complete" step
+      const finalConv = [
+        { type: "convert", from: "NAD⁺", to: "NADH" },
+        { type: "convert", from: "FAD", to: "FADH₂" },
+        { type: "convert", from: "GDP", to: "GTP" },
+        { type: "out", chip: "CO₂" },
+      ];
+
+      let current = -1;
+      let animFrame = null;
+
+      /* ---------- Pips (progress dots) ---------- */
+      for (let i = 0; i <= FINAL; i++) {
+        const b = document.createElement("button");
+        b.className = "pip";
+        b.setAttribute("aria-label", i < FINAL ? stages[i].title : "Complete");
+        b.onclick = () => goTo(i);
+        pipsEl.appendChild(b);
+      }
+
+      /* ---------- Flowing dots along the arrows ---------- */
+      const arcLens = arcs.map((a) => a.getTotalLength());
+      const flowDots = arcs.map(() => {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("r", 4.5);
+        c.setAttribute("fill", "#f59e0b");
+        c.setAttribute("opacity", 0);
+        document.getElementById("dots").appendChild(c);
+        return c;
+      });
+
+      function tick(now) {
+        const t = (now % 1800) / 1800;
+        const e = 0.5 - 0.5 * Math.cos(Math.PI * t); // ease in-out
+        flowDots.forEach((c, i) => {
+          if (c.dataset.on !== "1") return;
+          const p = arcs[i].getPointAtLength(arcLens[i] * e);
+          c.setAttribute("cx", p.x);
+          c.setAttribute("cy", p.y);
+        });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      function setFlow(mode) {
+        // mode: arc index, or "all"
+        flowDots.forEach((c, i) => {
+          const on = mode === "all" || mode === i;
+          c.dataset.on = on ? "1" : "0";
+          c.setAttribute("opacity", on ? 1 : 0);
+        });
+        arcs.forEach((a, i) =>
+          a.classList.toggle("active-arc", mode === "all" || mode === i),
+        );
+      }
+
+      /* ---------- Tour ---------- */
+      function startTour() {
+        intro.classList.add("leaving");
+        setTimeout(() => {
+          intro.classList.add("hidden");
+          tour.classList.add("visible");
+          goTo(0);
+        }, 400);
+      }
+
+      function goTo(i) {
+        current = Math.max(0, Math.min(FINAL, i));
+        box.classList.remove("show");
+        side.classList.remove("show");
+        pulse.classList.remove("pulsing");
+        stages.forEach((s) =>
+          document.getElementById(s.id).setAttribute("fill", "#ffffff"),
+        );
+
+        let target, onDone;
+
+        if (current < FINAL) {
+          const s = stages[current];
+          document.getElementById(s.id).setAttribute("fill", "#fde68a");
+          setFlow((current + 7) % 8); // the arrow leading into this stage
+
+          const vx = s.x + 0.25 * (CENTER.x - s.x);
+          const vy = s.y + 0.25 * (CENTER.y - s.y);
+          const bx = s.x + 0.42 * (CENTER.x - s.x);
+          const by = s.y + 0.42 * (CENTER.y - s.y);
+          target = [vx - 160, vy - 160, 320, 320];
+
+          onDone = () => {
+            pulse.setAttribute("cx", s.x);
+            pulse.setAttribute("cy", s.y);
+            pulse.classList.add("pulsing");
+
+            box.innerHTML =
+              '<div class="card"><h3>' +
+              s.title +
+              "</h3><p>" +
+              s.text +
+              "</p></div>";
+            placeBox(bx, by, false);
+            box.classList.add("show");
+
+            renderSide("What changes", s.enzyme, s.conv);
+          };
+        } else {
+          setFlow("all");
+          target = FULL.split(" ").map(Number);
+
+          onDone = () => {
+            box.innerHTML =
+              '<div class="card final"><h3>Cycle complete!</h3><p>Energy is captured as NADH, FADH₂ and GTP, and the cycle is ready to turn again.</p></div>';
+            placeBox(270, 270, true);
+            box.classList.add("show");
+
+            renderSide("Every turn", null, finalConv);
+          };
+        }
+
+        zoomTo(target, onDone);
+        updateNav();
+      }
+
+      // Position the HTML box over the diagram (converts SVG coords to screen coords)
+      let lastBox = null;
+      function placeBox(x, y, isFinal) {
+        lastBox = { x, y, isFinal };
+        const r = stageRow.getBoundingClientRect();
+        stageRow.style.setProperty("--s", Math.min(r.width, r.height) + "px");
+        box.classList.toggle("final", isFinal);
+        const pt = svg.createSVGPoint();
+        pt.x = x;
+        pt.y = y;
+        const p = pt.matrixTransform(svg.getScreenCTM());
+        const hw = box.offsetWidth / 2 + 8;
+        const hh = box.offsetHeight / 2 + 8;
+        const px = Math.max(hw, Math.min(r.width - hw, p.x - r.left));
+        const py = Math.max(hh, Math.min(r.height - hh, p.y - r.top));
+        box.style.left = px + "px";
+        box.style.top = py + "px";
+      }
+      window.addEventListener("resize", () => {
+        if (lastBox) placeBox(lastBox.x, lastBox.y, lastBox.isFinal);
+      });
+
+      function renderSide(label, enzyme, rows) {
+        let html = '<div class="side-label">' + label + "</div>";
+        if (enzyme) html += '<div class="enzyme">' + enzyme + "</div>";
+        rows.forEach((r, i) => {
+          const d = 'style="--d:' + (0.1 + i * 0.18) + 's"';
+          if (r.type === "convert") {
+            html +=
+              '<div class="conv" ' +
+              d +
+              '><span class="chip">' +
+              r.from +
+              '</span><span class="arrow">→</span><span class="chip to">' +
+              r.to +
+              "</span></div>";
+          } else if (r.type === "out") {
+            html +=
+              '<div class="conv" ' +
+              d +
+              '><span class="chip gas">' +
+              r.chip +
+              '</span><span class="arrow out">↗</span><span class="tag">released</span></div>';
+          } else if (r.type === "in") {
+            html +=
+              '<div class="conv" ' +
+              d +
+              '><span class="chip gas">' +
+              r.chip +
+              '</span><span class="arrow">→</span><span class="tag">added</span></div>';
+          } else {
+            html += '<div class="note">' + r.text + "</div>";
+          }
+        });
+        side.innerHTML = html;
+        side.classList.add("show");
+      }
+
+      function updateNav() {
+        prevBtn.disabled = current <= 0;
+        [...pipsEl.children].forEach((p, i) =>
+          p.classList.toggle("active", i === current),
+        );
+        if (current === FINAL) {
+          nextBtn.textContent = "Continue →";
+          nextBtn.classList.add("continue");
+        } else {
+          nextBtn.textContent = "Next →";
+          nextBtn.classList.remove("continue");
+        }
+      }
+
+      function next() {
+        if (current === FINAL) onContinue();
+        else goTo(current + 1);
+      }
+
+      function prev() {
+        goTo(current - 1);
+      }
+
+      // Hook for the end of the tour: point this wherever "continue" should go.
+      function onContinue() {
+        // e.g. window.location.href = "next-page.html";
+        console.log("Continue clicked");
+      }
+
+      function zoomTo(targetBox, done) {
+        if (animFrame) cancelAnimationFrame(animFrame);
+        const start = svg.getAttribute("viewBox").split(" ").map(Number);
+        const end = targetBox;
+        const duration = 700;
+        const startTime = performance.now();
+
+        function animate(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const cur = start.map((s, i) => s + (end[i] - s) * ease);
+          svg.setAttribute("viewBox", cur.join(" "));
+          if (progress < 1) animFrame = requestAnimationFrame(animate);
+          else if (done) done();
+        }
+        animFrame = requestAnimationFrame(animate);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (current < 0) return;
+        if (e.key === "ArrowRight") next();
+        if (e.key === "ArrowLeft" && current > 0) prev();
+      });
+    </script>
+  </body>
+</html>
