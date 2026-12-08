@@ -9,9 +9,51 @@
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
     <title>The Krebs Cycle</title>
     <style>
+      /* ---------- Intro / conclusion / button styles ---------- */
+      * {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .intro {
+        width: 80%;
+        margin: 40px auto;
+        text-align: center;
+        padding: 20px 12px;
+        border: 1px solid #000;
+        border-radius: 10px;
+      }
+      h1 {
+        font-weight: 200;
+      }
+      p {
+        font-weight: 100;
+        padding: 20px 0;
+        padding-bottom: 50px;
+      }
+
+      .hero-btn {
+        display: inline-block;
+        text-decoration: none;
+        color: #000;
+        border: 1px solid #000;
+        padding: 12px 54px;
+        font-size: 13px;
+        background: transparent;
+        position: relative;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: 0.75s;
+      }
+      .hero-btn:hover {
+        background: #000;
+        color: #fff;
+      }
+
+      /* ---------- Page ---------- */
       body {
         font-family: "Poppins", sans-serif;
       }
@@ -131,6 +173,8 @@
       }
       .card p {
         margin: 0;
+        padding: 0;
+        font-weight: 300;
         font-size: clamp(11px, calc(var(--s, 600px) * 0.018), 15px);
         line-height: 1.4;
       }
@@ -142,6 +186,22 @@
       }
       .card.final p {
         font-size: clamp(12px, calc(var(--s, 600px) * 0.02), 17px);
+      }
+
+      /* ---------- Conclusion ---------- */
+      #conclusion {
+        display: none;
+      }
+      #conclusion.visible {
+        display: block;
+        animation: fadeUp 0.6s ease both;
+      }
+      .summary {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px 32px;
+        padding-bottom: 40px;
       }
 
       /* ---------- Side panel: conversions ---------- */
@@ -397,10 +457,11 @@
     <section class="intro" id="intro">
       <h1>Welcome to the Krebs Cycle!</h1>
       <p>
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Iusto numquam
-        id, aspernatur aliquid quo provident distinctio odit. Quaerat cupiditate
-        consequatur quidem, molestiae tempora explicabo atque? Error optio
-        officiis dicta ducimus.
+        The Krebs cycle, also called the citric acid cycle, is a loop of
+        chemical reactions that takes place inside the mitochondria. It breaks
+        down the acetyl groups that come from the food we eat and passes their
+        energy to small carrier molecules that power the rest of the cell.
+        Press start to follow one turn of the cycle, one step at a time.
       </p>
       <button class="hero-btn" onclick="startTour()">START</button>
     </section>
@@ -459,53 +520,17 @@
 
           <g fill="#ffffff" stroke="#000000" stroke-width="1.25">
             <circle class="node" id="node-citrate" cx="270" cy="40" r="18" />
-            <circle
-              class="node"
-              id="node-isocitrate"
-              cx="432.6"
-              cy="107.4"
-              r="18"
-            />
-            <circle
-              class="node"
-              id="node-alpha-ketoglutarate"
-              cx="500"
-              cy="270"
-              r="18"
-            />
-            <circle
-              class="node"
-              id="node-succinyl-coa"
-              cx="432.6"
-              cy="432.6"
-              r="18"
-            />
+            <circle class="node" id="node-isocitrate" cx="432.6" cy="107.4" r="18" />
+            <circle class="node" id="node-alpha-ketoglutarate" cx="500" cy="270" r="18" />
+            <circle class="node" id="node-succinyl-coa" cx="432.6" cy="432.6" r="18" />
             <circle class="node" id="node-succinate" cx="270" cy="500" r="18" />
-            <circle
-              class="node"
-              id="node-fumarate"
-              cx="107.4"
-              cy="432.6"
-              r="18"
-            />
+            <circle class="node" id="node-fumarate" cx="107.4" cy="432.6" r="18" />
             <circle class="node" id="node-malate" cx="40" cy="270" r="18" />
-            <circle
-              class="node"
-              id="node-oxaloacetate"
-              cx="107.4"
-              cy="107.4"
-              r="18"
-            />
+            <circle class="node" id="node-oxaloacetate" cx="107.4" cy="107.4" r="18" />
           </g>
 
           <!-- Moving effects -->
-          <circle
-            id="pulse"
-            r="18"
-            fill="none"
-            stroke="#f59e0b"
-            stroke-width="2"
-          />
+          <circle id="pulse" r="18" fill="none" stroke="#f59e0b" stroke-width="2" />
           <g id="dots"></g>
         </svg>
 
@@ -521,10 +546,30 @@
       </div>
     </div>
 
+    <section class="intro" id="conclusion">
+      <h1>Conclusion</h1>
+      <p>
+        The Krebs cycle takes in acetyl-CoA and, through a loop of reactions,
+        hands its energy over to NADH, FADH₂ and GTP while releasing carbon
+        dioxide. At the end of the loop oxaloacetate is made again, so the cycle
+        can keep turning for as long as fuel arrives. The carriers then deliver
+        their energy to the electron transport chain, where most of the cell's
+        ATP is produced.
+      </p>
+      <div class="summary">
+        <div class="conv"><span class="chip">NAD⁺</span><span class="arrow">→</span><span class="chip to">NADH</span></div>
+        <div class="conv"><span class="chip">FAD</span><span class="arrow">→</span><span class="chip to">FADH₂</span></div>
+        <div class="conv"><span class="chip">GDP</span><span class="arrow">→</span><span class="chip to">GTP</span></div>
+        <div class="conv"><span class="chip gas">CO₂</span><span class="arrow out">↗</span><span class="tag">released</span></div>
+      </div>
+      <button class="hero-btn" onclick="restart()">RESTART</button>
+    </section>
+
     <script>
       const NS = "http://www.w3.org/2000/svg";
       const intro = document.getElementById("intro");
       const tour = document.getElementById("tour");
+      const conclusion = document.getElementById("conclusion");
       const svg = document.getElementById("krebs-svg");
       const box = document.getElementById("info-box");
       const stageRow = document.querySelector(".stage-row");
@@ -542,29 +587,21 @@
       // conv types: convert (from -> to), out (released), in (added), note
       const stages = [
         {
-          id: "node-citrate",
-          x: 270,
-          y: 40,
+          id: "node-citrate", x: 270, y: 40,
           title: "Citrate",
           text: "Acetyl joins oxaloacetate to form citrate.",
           enzyme: "Citrate synthase",
           conv: [{ type: "convert", from: "Acetyl-CoA", to: "CoA" }],
         },
         {
-          id: "node-isocitrate",
-          x: 432.6,
-          y: 107.4,
+          id: "node-isocitrate", x: 432.6, y: 107.4,
           title: "Isocitrate",
           text: "Citrate is rearranged into isocitrate.",
           enzyme: "Aconitase",
-          conv: [
-            { type: "note", text: "Only the shape of the molecule changes." },
-          ],
+          conv: [{ type: "note", text: "Only the shape of the molecule changes." }],
         },
         {
-          id: "node-alpha-ketoglutarate",
-          x: 500,
-          y: 270,
+          id: "node-alpha-ketoglutarate", x: 500, y: 270,
           title: "α-Ketoglutarate",
           text: "Isocitrate is oxidised and loses carbon dioxide.",
           enzyme: "Isocitrate dehydrogenase",
@@ -574,9 +611,7 @@
           ],
         },
         {
-          id: "node-succinyl-coa",
-          x: 432.6,
-          y: 432.6,
+          id: "node-succinyl-coa", x: 432.6, y: 432.6,
           title: "Succinyl-CoA",
           text: "Another oxidation, and more carbon dioxide is lost.",
           enzyme: "α-Ketoglutarate dehydrogenase",
@@ -586,9 +621,7 @@
           ],
         },
         {
-          id: "node-succinate",
-          x: 270,
-          y: 500,
+          id: "node-succinate", x: 270, y: 500,
           title: "Succinate",
           text: "CoA is removed and the energy is stored as GTP.",
           enzyme: "Succinyl-CoA synthetase",
@@ -598,27 +631,21 @@
           ],
         },
         {
-          id: "node-fumarate",
-          x: 107.4,
-          y: 432.6,
+          id: "node-fumarate", x: 107.4, y: 432.6,
           title: "Fumarate",
           text: "Succinate is oxidised to fumarate.",
           enzyme: "Succinate dehydrogenase",
           conv: [{ type: "convert", from: "FAD", to: "FADH₂" }],
         },
         {
-          id: "node-malate",
-          x: 40,
-          y: 270,
+          id: "node-malate", x: 40, y: 270,
           title: "Malate",
           text: "Water is added to fumarate to make malate.",
           enzyme: "Fumarase",
           conv: [{ type: "in", chip: "H₂O" }],
         },
         {
-          id: "node-oxaloacetate",
-          x: 107.4,
-          y: 107.4,
+          id: "node-oxaloacetate", x: 107.4, y: 107.4,
           title: "Oxaloacetate",
           text: "Malate is oxidised, ready to restart the cycle.",
           enzyme: "Malate dehydrogenase",
@@ -720,11 +747,7 @@
             pulse.classList.add("pulsing");
 
             box.innerHTML =
-              '<div class="card"><h3>' +
-              s.title +
-              "</h3><p>" +
-              s.text +
-              "</p></div>";
+              '<div class="card"><h3>' + s.title + "</h3><p>" + s.text + "</p></div>";
             placeBox(bx, by, false);
             box.classList.add("show");
 
@@ -777,26 +800,15 @@
           const d = 'style="--d:' + (0.1 + i * 0.18) + 's"';
           if (r.type === "convert") {
             html +=
-              '<div class="conv" ' +
-              d +
-              '><span class="chip">' +
-              r.from +
-              '</span><span class="arrow">→</span><span class="chip to">' +
-              r.to +
-              "</span></div>";
+              '<div class="conv" ' + d + '><span class="chip">' + r.from +
+              '</span><span class="arrow">→</span><span class="chip to">' + r.to + "</span></div>";
           } else if (r.type === "out") {
             html +=
-              '<div class="conv" ' +
-              d +
-              '><span class="chip gas">' +
-              r.chip +
+              '<div class="conv" ' + d + '><span class="chip gas">' + r.chip +
               '</span><span class="arrow out">↗</span><span class="tag">released</span></div>';
           } else if (r.type === "in") {
             html +=
-              '<div class="conv" ' +
-              d +
-              '><span class="chip gas">' +
-              r.chip +
+              '<div class="conv" ' + d + '><span class="chip gas">' + r.chip +
               '</span><span class="arrow">→</span><span class="tag">added</span></div>';
           } else {
             html += '<div class="note">' + r.text + "</div>";
@@ -829,11 +841,26 @@
         goTo(current - 1);
       }
 
-      // Hook for the end of the tour: point this wherever "continue" should go.
+      // Continue at the end of the tour opens the conclusion.
       function onContinue() {
-        window.location.href = "https://the-krebs-cycle.github.io/krebs-cycle/game.html"
-        // e.g. window.location.href = "next-page.html";
-        console.log("Continue clicked");
+        tour.classList.remove("visible");
+        conclusion.classList.add("visible");
+        window.scrollTo(0, 0);
+      }
+
+      function restart() {
+        conclusion.classList.remove("visible");
+        current = -1;
+        svg.setAttribute("viewBox", FULL);
+        box.classList.remove("show");
+        side.classList.remove("show");
+        pulse.classList.remove("pulsing");
+        setFlow(-1);
+        stages.forEach((s) =>
+          document.getElementById(s.id).setAttribute("fill", "#ffffff"),
+        );
+        intro.classList.remove("hidden", "leaving");
+        window.scrollTo(0, 0);
       }
 
       function zoomTo(targetBox, done) {
